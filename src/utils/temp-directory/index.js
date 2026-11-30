@@ -49,13 +49,13 @@ export default class TempDirectory {
     }
 
     async _createNewTmpDir () {
-        this.path = tmp.tmpNameSync({ tmpdir: TempDirectory.TEMP_DIRECTORIES_ROOT, prefix: this.namePrefix + '-' });
+        do {
+            this.path = tmp.tmpNameSync({ tmpdir: TempDirectory.TEMP_DIRECTORIES_ROOT, prefix: this.namePrefix + '-' });
 
-        await makeDir(this.path);
+            await makeDir(this.path);
 
-        this.lockFile = new LockFile(this.path);
-
-        this.lockFile.init();
+            this.lockFile = new LockFile(this.path);
+        } while (!this.lockFile.init());
     }
 
     _disposeSync () {
