@@ -302,6 +302,42 @@ describe('Utils', () => {
             await tempDir.dispose();
         });
 
+        it('Should stop creating new temp directories after the attempt limit', async () => {
+            const createdDirs = [];
+            let delayCalls    = 0;
+            let error         = null;
+
+            const LockedTempDirectory = proxyquire('../../lib/utils/temp-directory', {
+                'make-dir': async dirPath => {
+                    await makeDir(dirPath);
+
+                    if (dirPath !== TMP_ROOT) {
+                        createdDirs.push(dirPath);
+
+                        fs.writeFileSync(path.join(dirPath, '.testcafe-lockfile'), '');
+                    }
+                },
+
+                '../delay': async () => {
+                    delayCalls++;
+                },
+            });
+
+            LockedTempDirectory.TEMP_DIRECTORIES_ROOT = TMP_ROOT;
+
+            try {
+                await LockedTempDirectory.createDirectory();
+            }
+            catch (e) {
+                error = e;
+            }
+
+            expect(error).not.eql(null);
+            expect(error.message).contains('after 10 attempts');
+            expect(createdDirs.length).eql(10);
+            expect(delayCalls).eql(9);
+        });
+
         it('Should remove temp directories after asynchronous disposal', function () {
             const tempDir = new TempDirectory();
 

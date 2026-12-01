@@ -6,6 +6,7 @@ import tmp from 'tmp';
 import makeDir from 'make-dir';
 import LockFile from './lockfile';
 import cleanupProcess from './cleanup-process';
+import delay from '../delay';
 import { readDir } from '../../utils/promisified-functions';
 
 
@@ -14,6 +15,9 @@ const TESTCAFE_TMP_DIRS_ROOT = path.join(os.tmpdir(), 'testcafe');
 const DEFAULT_NAME_PREFIX    = 'tmp';
 const USED_TEMP_DIRS         = {};
 const DEBUG_LOGGER           = debug('testcafe:utils:temp-directory');
+
+const MAX_NEW_TMP_DIR_ATTEMPTS = 10;
+const NEW_TMP_DIR_RETRY_DELAY  = 100;
 
 export default class TempDirectory {
     constructor (namePrefix) {
@@ -49,13 +53,23 @@ export default class TempDirectory {
     }
 
     async _createNewTmpDir () {
-        do {
+        for (let attempt = 1; attempt <= MAX_NEW_TMP_DIR_ATTEMPTS; attempt++) {
+            if (attempt > 1)
+                await delay(NEW_TMP_DIR_RETRY_DELAY);
+
             this.path = tmp.tmpNameSync({ tmpdir: TempDirectory.TEMP_DIRECTORIES_ROOT, prefix: this.namePrefix + '-' });
 
             await makeDir(this.path);
 
             this.lockFile = new LockFile(this.path);
-        } while (!this.lockFile.init());
+
+            if (this.lockFile.init())
+                return;
+
+            DEBUG_LOGGER('Failed to lock new temp directory: ', this.path);
+        }
+
+        throw new Error(`Failed to create a locked temp directory in ${TempDirectory.TEMP_DIRECTORIES_ROOT} after ${MAX_NEW_TMP_DIR_ATTEMPTS} attempts.`);
     }
 
     _disposeSync () {
