@@ -4,6 +4,7 @@ const EventEmitter                     = require('events');
 const Module                           = require('module');
 const fs                               = require('fs');
 const del                              = require('del');
+const makeDir                          = require('make-dir');
 const osFamily                         = require('os-family');
 const { expect }                       = require('chai');
 const { noop }                         = require('lodash');
@@ -274,6 +275,67 @@ describe('Utils', () => {
                     expect(subDirs.length).eql(2);
                     expect(tempDir3.path).eql(tempDir1.path);
                 });
+        });
+
+        it('Should not use a new temp directory locked by another TempDirectory', async () => {
+            let lockedDir = null;
+
+            const RacingTempDirectory = proxyquire('../../lib/utils/temp-directory', {
+                'make-dir': async dirPath => {
+                    await makeDir(dirPath);
+
+                    if (dirPath !== TMP_ROOT && !lockedDir) {
+                        lockedDir = dirPath;
+
+                        fs.writeFileSync(path.join(dirPath, '.testcafe-lockfile'), '');
+                    }
+                },
+            });
+
+            RacingTempDirectory.TEMP_DIRECTORIES_ROOT = TMP_ROOT;
+
+            const tempDir = await RacingTempDirectory.createDirectory();
+
+            expect(lockedDir).not.eql(null);
+            expect(tempDir.path).not.eql(lockedDir);
+
+            await tempDir.dispose();
+        });
+
+        it('Should stop creating new temp directories after the attempt limit', async () => {
+            const createdDirs = [];
+            let delayCalls    = 0;
+            let error         = null;
+
+            const LockedTempDirectory = proxyquire('../../lib/utils/temp-directory', {
+                'make-dir': async dirPath => {
+                    await makeDir(dirPath);
+
+                    if (dirPath !== TMP_ROOT) {
+                        createdDirs.push(dirPath);
+
+                        fs.writeFileSync(path.join(dirPath, '.testcafe-lockfile'), '');
+                    }
+                },
+
+                '../delay': async () => {
+                    delayCalls++;
+                },
+            });
+
+            LockedTempDirectory.TEMP_DIRECTORIES_ROOT = TMP_ROOT;
+
+            try {
+                await LockedTempDirectory.createDirectory();
+            }
+            catch (e) {
+                error = e;
+            }
+
+            expect(error).not.eql(null);
+            expect(error.message).contains('after 10 attempts');
+            expect(createdDirs.length).eql(10);
+            expect(delayCalls).eql(9);
         });
 
         it('Should remove temp directories after asynchronous disposal', function () {
