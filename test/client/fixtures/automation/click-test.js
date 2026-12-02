@@ -3,8 +3,9 @@ const browserUtils     = hammerhead.utils.browser;
 const featureDetection = hammerhead.utils.featureDetection;
 const Promise          = hammerhead.Promise;
 
-const testCafeCore = window.getTestCafeModule('testCafeCore');
-const styleUtils   = testCafeCore.styleUtils;
+const testCafeCore  = window.getTestCafeModule('testCafeCore');
+const styleUtils    = testCafeCore.styleUtils;
+const positionUtils = testCafeCore.positionUtils;
 
 const testCafeAutomation = window.getTestCafeModule('testCafeAutomation');
 const getOffsetOptions   = testCafeAutomation.getOffsetOptions;
@@ -1181,6 +1182,27 @@ $(document).ready(function () {
                 });
             // This test under Firefox MacOS takes a little more time.
         }, TEST_RESULT_TIMEOUT + 200);
+    });
+
+    test('Offsets of an image map area should be checked against its coords', function () {
+        const $map = $('<map name="map"></map>')
+            .appendTo('body')
+            .addClass(TEST_ELEMENT_CLASS);
+
+        const $area = $('<area shape="rect" coords="0,0,50,100" title="Area"/>').appendTo($map);
+
+        $('<img usemap="#map"/>')
+            .css({
+                width:  '200px',
+                height: '200px',
+            })
+            .appendTo('body')
+            .addClass(TEST_ELEMENT_CLASS);
+
+        ok(positionUtils.containsOffset($area[0], 10, 10));
+        ok(positionUtils.containsOffset($area[0], 50, 100));
+        notOk(positionUtils.containsOffset($area[0], 60, 10));
+        notOk(positionUtils.containsOffset($area[0], 10, 110));
     });
 
     module('touch devices test');
