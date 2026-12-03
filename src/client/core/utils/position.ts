@@ -118,12 +118,35 @@ export function getIframeClientCoordinates (iframe: HTMLIFrameElement): Boundary
         iframeRectangleLeft);
 }
 
-export function containsOffset (el: HTMLElement, offsetX?: number, offsetY?: number): boolean {
+function isImageMapArea (el: HTMLElement): boolean {
+    if (domUtils.getTagName(el) !== 'area')
+        return false;
+
+    const map       = domUtils.closest(el, 'map');
+    const container = map && domUtils.getMapContainer(map);
+
+    return !!container && domUtils.isImgElement(container);
+}
+
+function getMaxOffset (el: HTMLElement): AxisValuesData<number> {
+    if (hammerhead.utils.browser.isFirefox && isImageMapArea(el)) {
+        const { width, height } = getElementRectangle(el);
+
+        return { x: width, y: height };
+    }
+
     const dimensions = getClientDimensions(el);
     const width      = Math.max(el.scrollWidth, dimensions.width);
     const height     = Math.max(el.scrollHeight, dimensions.height);
-    const maxX       = dimensions.scrollbar.right + dimensions.border.left + dimensions.border.right + width;
-    const maxY       = dimensions.scrollbar.bottom + dimensions.border.top + dimensions.border.bottom + height;
+
+    return {
+        x: dimensions.scrollbar.right + dimensions.border.left + dimensions.border.right + width,
+        y: dimensions.scrollbar.bottom + dimensions.border.top + dimensions.border.bottom + height,
+    };
+}
+
+export function containsOffset (el: HTMLElement, offsetX?: number, offsetY?: number): boolean {
+    const { x: maxX, y: maxY } = getMaxOffset(el);
 
     return (typeof offsetX === 'undefined' || offsetX >= 0 && maxX >= offsetX) &&
            (typeof offsetY === 'undefined' || offsetY >= 0 && maxY >= offsetY);
