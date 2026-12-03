@@ -96,6 +96,9 @@ jobs:
     needs: [build, changes]
     runs-on: ubuntu-latest
     environment: CI
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/download-artifact@v4
         with:
