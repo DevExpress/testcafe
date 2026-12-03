@@ -30,10 +30,6 @@ jobs:
     environment: CI
     needs: authenticate
     if: ${{ !cancelled() && (needs.authenticate.result == 'success' || needs.authenticate.result == 'skipped') }}
-    permissions:
-      contents: read
-      actions: write
-      pull-requests: read
     
     steps:
       - name: Request Deployment
