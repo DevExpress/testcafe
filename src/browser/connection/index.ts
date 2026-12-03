@@ -36,7 +36,7 @@ import { Proxy } from 'testcafe-hammerhead';
 import { NextTestRunInfo, OpenBrowserAdditionalOptions } from '../../shared/types';
 import { EventType } from '../../native-automation/types';
 import { NativeAutomationBase } from '../../native-automation';
-import { VisitedOrigins } from '../../native-automation/visited-origins';
+import { VisitedOrigins, VisitedStorageKeys } from '../../native-automation/visited-origins';
 import remoteChrome from 'chrome-remote-interface';
 
 const getBrowserConnectionDebugScope = (id: string): string => `testcafe:browser:connection:${id}`;
@@ -107,6 +107,7 @@ export default class BrowserConnection extends EventEmitter {
     public readonly id: string;
     private _currentTestRun: TestRun | null = null;
     private _visitedOrigins: VisitedOrigins | null = null;
+    private _visitedStorageKeys: VisitedStorageKeys | null = null;
     private readonly jobQueue: BrowserJob[];
     private readonly initScriptsQueue: InitScriptTask[];
     public browserConnectionGateway: BrowserConnectionGateway;
@@ -252,6 +253,13 @@ export default class BrowserConnection extends EventEmitter {
             this._visitedOrigins = new VisitedOrigins();
 
         return this._visitedOrigins;
+    }
+
+    public get visitedStorageKeys (): VisitedStorageKeys {
+        if (!this._visitedStorageKeys)
+            this._visitedStorageKeys = new VisitedStorageKeys();
+
+        return this._visitedStorageKeys;
     }
 
     private _setEventHandlers (): void {
@@ -532,6 +540,9 @@ export default class BrowserConnection extends EventEmitter {
 
         this._visitedOrigins?.clear();
         this._visitedOrigins = null;
+
+        this._visitedStorageKeys?.clear();
+        this._visitedStorageKeys = null;
 
         this.status = BrowserConnectionStatus.closed;
         this.emit(BrowserConnectionStatus.closed);

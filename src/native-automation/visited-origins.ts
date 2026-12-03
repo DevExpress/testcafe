@@ -39,3 +39,24 @@ export class VisitedOrigins {
         this._origins.clear();
     }
 }
+
+export class VisitedStorageKeys {
+    private readonly _storageKeys = new Set<string>();
+
+    public track (storageKey: string): void {
+        if (storageKey)
+            this._storageKeys.add(storageKey);
+    }
+
+    public take (): string[] {
+        const storageKeys = Array.from(this._storageKeys);
+
+        this._storageKeys.clear();
+
+        return storageKeys;
+    }
+
+    public clear (): void {
+        this._storageKeys.clear();
+    }
+}
