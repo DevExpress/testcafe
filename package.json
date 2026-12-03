@@ -2,7 +2,7 @@
   "name": "testcafe",
   "description": "Automated browser testing for the modern web development stack.",
   "license": "MIT",
-  "version": "3.7.8",
+  "version": "3.7.9",
   "author": {
     "name": "Developer Express Inc.",
     "url": "https://www.devexpress.com/"
@@ -228,14 +228,14 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     },
     "glob": "8.1.0",
     "tmp": "$tmp",
     "mocha": {
       "serialize-javascript": "^7.0.5",
       "diff": "^8.0.0",
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     }
   }
 }
