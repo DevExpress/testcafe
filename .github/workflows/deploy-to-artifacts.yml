@@ -99,7 +99,6 @@ jobs:
     permissions:
       contents: read
       actions: write
-      statuses: write
     steps:
       - uses: actions/download-artifact@v4
         with:
