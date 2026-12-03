@@ -118,8 +118,18 @@ export function getIframeClientCoordinates (iframe: HTMLIFrameElement): Boundary
         iframeRectangleLeft);
 }
 
+function isImageMapArea (el: HTMLElement): boolean {
+    if (domUtils.getTagName(el) !== 'area')
+        return false;
+
+    const map       = domUtils.closest(el, 'map');
+    const container = map && domUtils.getMapContainer(map);
+
+    return !!container && domUtils.isImgElement(container);
+}
+
 function getMaxOffset (el: HTMLElement): AxisValuesData<number> {
-    if (domUtils.isMapElement(el)) {
+    if (hammerhead.utils.browser.isFirefox && isImageMapArea(el)) {
         const { width, height } = getElementRectangle(el);
 
         return { x: width, y: height };

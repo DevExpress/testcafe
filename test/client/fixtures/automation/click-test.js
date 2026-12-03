@@ -1184,7 +1184,7 @@ $(document).ready(function () {
         }, TEST_RESULT_TIMEOUT + 200);
     });
 
-    test('Offsets of an image map area should be checked against its coords', function () {
+    (browserUtils.isFirefox ? test : QUnit.skip)('Offsets of an image map area should be checked against its coords', function () {
         const $map = $('<map name="map"></map>')
             .appendTo('body')
             .addClass(TEST_ELEMENT_CLASS);
