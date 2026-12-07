@@ -114,40 +114,27 @@ async function killProcessUnix (processId) {
     throw new Error(killProcessTimeoutError);
 }
 
-async function runWMIC (args) {
-    const wmicProcess = spawn('wmic.exe', args, { detached: true });
+async function findProcessWin (browserId) {
+    const command = `Get-CimInstance Win32_Process -Filter "CommandLine LIKE '%${browserId}%' AND Name <> 'cmd.exe' AND Name <> 'powershell.exe'" | Select-Object -First 1 -ExpandProperty ProcessId`;
+    const child   = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { windowsHide: true });
 
-    let wmicOutput = '';
+    let output = '';
 
-    wmicProcess.stdout.on('data', data => {
-        wmicOutput += data.toString();
+    child.stdout.on('data', data => {
+        output += data.toString();
     });
 
     try {
         await Promise.race([
-            promisifyEvent(wmicProcess.stdout, 'end'),
-            promisifyEvent(wmicProcess, 'error'),
+            promisifyEvent(child.stdout, 'end'),
+            promisifyEvent(child, 'error'),
         ]);
-
-        return wmicOutput;
     }
     catch (e) {
-        return '';
+        return null;
     }
-}
 
-async function findProcessWin (browserId) {
-    const wmicArgs    = ['process', 'where', `commandline like '%${browserId}%' and name <> 'cmd.exe' and name <> 'wmic.exe'`, 'get', 'processid'];
-    const wmicOutput  = await runWMIC(wmicArgs);
-
-    let processList = wmicOutput.split(/\s*\n/);
-
-    processList = processList
-    // NOTE: remove list's header and empty last element, caused by trailing newline
-        .slice(1, -1)
-        .map(pid => ({ pid: Number(pid) }));
-
-    return processList[0] ? processList[0].pid : null;
+    return parseInt(output, 10) || null;
 }
 
 export async function killBrowserProcess (browserId) {
