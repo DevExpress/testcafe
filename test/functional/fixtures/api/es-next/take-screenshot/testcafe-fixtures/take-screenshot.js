@@ -124,7 +124,13 @@ test
         const expectedWidth  = width - scrollbarSize;
         const expectedHeight = height - scrollbarSize;
 
-        await t.expect(scrollbarSize).gt(0);
+        // NOTE: Firefox on Linux uses GTK overlay scrollbars that take no layout space, so there is nothing to crop.
+        // Since Firefox 161, this also applies to headless mode (https://bugzilla.mozilla.org/show_bug.cgi?id=2088285).
+        const hasOverlayScrollbars = parsedUA.name === 'Firefox' && parsedUA.os.name === 'Linux';
+
+        if (!hasOverlayScrollbars)
+            await t.expect(scrollbarSize).gt(0);
+
         await t.expect(png.width).eql(expectedWidth);
         await t.expect(png.height).eql(expectedHeight);
     });
