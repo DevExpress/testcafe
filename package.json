@@ -57,6 +57,9 @@
     "test-functional-local-headless-chrome-run-esm": "cross-env NODE_OPTIONS='--experimental-loader=./lib/compiler/esm-loader.js' gulp test-functional-local-headless-chrome-run --steps-as-tasks",
     "test-functional-local-headless-chrome-esm": "npm run build && npm run test-functional-local-headless-chrome-run-esm"
   },
+  "bundleDependencies": [
+    "testcafe-browser-tools"
+  ],
   "dependencies": {
     "@babel/core": "^7.23.2",
     "@babel/plugin-proposal-decorators": "^7.23.2",
@@ -139,7 +142,7 @@
     "set-cookie-parser": "^2.5.1",
     "source-map-support": "^0.5.16",
     "strip-bom": "^2.0.0",
-    "testcafe-browser-tools": "2.0.26",
+    "testcafe-browser-tools": "file:vendor/testcafe-browser-tools-2.0.27-rc.tgz",
     "testcafe-hammerhead": "31.7.9",
     "testcafe-legacy-api": "5.1.8",
     "testcafe-reporter-json": "^2.1.0",
