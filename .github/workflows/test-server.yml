@@ -6,10 +6,10 @@ on:
       test-script:
         required: true
         type: string
-      node-version:
+      node_version:
         required: false
         type: string
-        default: 16
+        default: 22
       is-docker:
         required: false
         type: boolean
@@ -35,7 +35,7 @@ jobs:
           
       - uses: actions/setup-node@v3
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version: ${{ inputs.node_version }}
 
       - uses: DevExpress/testcafe-build-system/actions/read-artifacts@main
         with:

@@ -10,10 +10,10 @@ on:
         required: false
         type: string
         default: ubuntu-latest
-      node-version:
+      node_version:
         required: false
         type: number
-        default: 20
+        default: 22
       matrix-jobs-count:
         required: false
         type: number
@@ -98,7 +98,7 @@ jobs:
 
       - uses: actions/setup-node@v3
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version: ${{ inputs.node_version }}
 
       # Remove after https://github.com/actions/runner-images/issues/8114 will be fixed
       - name: Remove Google Chrome for Testing
