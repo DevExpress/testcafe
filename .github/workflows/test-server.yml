@@ -9,7 +9,7 @@ on:
       node_version:
         required: false
         type: string
-        default: 22
+        default: 24
       is-docker:
         required: false
         type: boolean
