@@ -1,15 +1,28 @@
+const fs                = require('fs');
+const os                = require('os');
 const path              = require('path');
 const { pathToFileURL } = require('url');
 const { expect }        = require('chai');
 const { load }          = require('../../lib/compiler/esm-loader');
 
-const DATA_DIR = path.join(__dirname, './data/esm-loader');
-
-function getFileUrl (fileName) {
-    return pathToFileURL(path.join(DATA_DIR, fileName)).href;
-}
-
 describe('ESM loader', () => {
+    let dataDir = null;
+
+    function getFileUrl (fileName) {
+        return pathToFileURL(path.join(dataDir, fileName)).href;
+    }
+
+    before(() => {
+        dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'testcafe-esm-loader-'));
+
+        fs.writeFileSync(path.join(dataDir, 'commonjs.js'), 'module.exports = { commonJsValue: 1 };\n');
+        fs.writeFileSync(path.join(dataDir, 'es-module.js'), 'export default \'esModuleValue\';\n');
+    });
+
+    after(() => {
+        fs.rmSync(dataDir, { recursive: true, force: true });
+    });
+
     it('Should leave a CommonJS .js file without a format hint to Node.js', async () => {
         const defaultLoadResult = { format: 'commonjs', source: null };
         const result            = await load(getFileUrl('commonjs.js'), { format: null }, async () => defaultLoadResult);
