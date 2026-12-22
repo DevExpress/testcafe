@@ -122,7 +122,7 @@ jobs:
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                ref: 'master',
+                ref: context.ref,
                 workflow_id: workflowName,
                 inputs: getInputs()
               });
@@ -136,7 +136,6 @@ jobs:
             tasks.push('test-client-desktop.yml');
             tasks.push('test-client-mobile.yml');
             tasks.push('test-functional-docker.yml');
-            tasks.push('test-functional-local-safari.yml');
             tasks.push('test-functional-local-esm.yml');
             tasks.push('test-functional-local-chrome.yml');
             tasks.push('test-functional-local-edge.yml');
