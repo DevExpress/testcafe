@@ -157,7 +157,7 @@
   },
   "devDependencies": {
     "@devexpress/gulp-qunit-harness": "file:vendor/devexpress-gulp-qunit-harness-1.1.0-dev1.tgz",
-    "@devexpress/qunit-harness": "file:vendor/devexpress-qunit-harness-1.5.2-dev2.tgz",
+    "@devexpress/qunit-harness": "file:vendor/devexpress-qunit-harness-1.5.2-dev4.tgz",
     "@ffmpeg-installer/ffmpeg": "^1.0.17",
     "@ffprobe-installer/ffprobe": "^2.1.1",
     "@rollup/plugin-alias": "^3.1.1",
