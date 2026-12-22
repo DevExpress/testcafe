@@ -67,7 +67,7 @@ $(document).ready(function () {
             .addClass(TEST_ELEMENT_CLASS)
             .appendTo('body');
 
-        $iFrame.load(function () {
+        $iFrame.on('load', function () {
             const $iFrameBody = $($iFrame[0].contentWindow.document.body);
 
             $iFrameBody.attr('contenteditable', true);

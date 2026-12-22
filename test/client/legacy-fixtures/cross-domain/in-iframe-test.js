@@ -91,7 +91,7 @@ asyncTest('run steps in iframe', function () {
     };
 
 
-    $iframe.load(function () {
+    $iframe.on('load', function () {
         testRunner._runInIFrame($iframe[0], steps[0].stepName, steps[0].step, steps[0].stepNum);
     });
 });
@@ -125,7 +125,7 @@ asyncTest('element error', function () {
         errorRaised = true;
     };
 
-    $iframe.load(function () {
+    $iframe.on('load', function () {
         testRunner._runInIFrame($iframe[0], steps[0].stepName, steps[0].step, steps[0].stepNum);
 
         window.setTimeout(function () {
@@ -183,7 +183,7 @@ asyncTest('failed assertion', function () {
         start();
     };
 
-    $iframe.load(function () {
+    $iframe.on('load', function () {
         testRunner._runInIFrame($iframe[0], steps[0].stepName, steps[0].step, steps[0].stepNum);
     });
 });
@@ -350,7 +350,7 @@ asyncTest('xhrBarrier', function () {
         }
     };
 
-    $iframe.load(function () {
+    $iframe.on('load', function () {
         testRunner._runInIFrame($iframe[0], steps[0].stepName, steps[0].step, steps[0].stepNum);
     });
 });
