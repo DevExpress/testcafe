@@ -1,0 +1,8 @@
+{
+    "ignores": [
+        "test/client/fixtures/core/dom-utils-test.js",
+        "test/functional/utils/run-in-cli.js",
+        "test/server/compiler-test.js",
+        "test/server/data/**"
+    ]
+}
