@@ -1,6 +1,7 @@
 const fs                = require('fs');
 const os                = require('os');
 const path              = require('path');
+const { execFileSync }  = require('child_process');
 const { pathToFileURL } = require('url');
 const { expect }        = require('chai');
 const { load }          = require('../../lib/compiler/esm-loader');
@@ -17,6 +18,7 @@ describe('ESM loader', () => {
 
         fs.writeFileSync(path.join(dataDir, 'commonjs.js'), 'module.exports = { commonJsValue: 1 };\n');
         fs.writeFileSync(path.join(dataDir, 'es-module.js'), 'export default \'esModuleValue\';\n');
+        fs.writeFileSync(path.join(dataDir, 'commonjs-test.js'), 'fixture(\'Fixture\');\n\ntest(\'Test\', async () => {});\n');
     });
 
     after(() => {
@@ -48,5 +50,28 @@ describe('ESM loader', () => {
         expect(defaultLoadCalled).to.be.false;
         expect(result.format).eql('module');
         expect(result.source).contains('esModuleValue');
+    });
+
+    it('Should find the tests of a CommonJS test file each time the file is compiled', function () {
+        this.timeout(30000);
+
+        const compilerPath = require.resolve('../../lib/compiler');
+        const testFilePath = path.join(dataDir, 'commonjs-test.js');
+        const script       = `
+            const Compiler = require(${JSON.stringify(compilerPath)});
+            const getTests = () => new Compiler([${JSON.stringify(testFilePath)}], {}, { esm: true }).getTests();
+
+            (async () => {
+                const firstRunTests  = await getTests();
+                const secondRunTests = await getTests();
+
+                console.log(JSON.stringify([firstRunTests.length, secondRunTests.length]));
+                process.exit(0);
+            })();
+        `;
+
+        const output = execFileSync(process.execPath, ['--no-warnings', '-e', script], { encoding: 'utf8' });
+
+        expect(JSON.parse(output)).eql([1, 1]);
     });
 });

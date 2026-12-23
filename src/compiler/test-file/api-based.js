@@ -78,6 +78,7 @@ export default class APIBasedTestFileCompilerBase extends TestFileCompilerBase {
             const fileUrl = url.pathToFileURL(filename);
 
             //NOTE: It is necessary to prevent module caching during live mode.
+            delete require.cache[filename];
             // eslint-disable-next-line no-eval
             await eval(`import('${fileUrl}?${PREVENT_MODULE_CACHING_SUFFIX}=${Date.now()}')`);
         }
