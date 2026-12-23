@@ -16,4 +16,5 @@ jobs:
     uses: ./.github/workflows/test-server.yml
     with:
       test-script: 'npx --no-install gulp test-server-run --steps-as-tasks'
+      node_version: 22
     secrets: inherit
