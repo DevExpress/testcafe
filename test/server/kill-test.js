@@ -1,5 +1,7 @@
 const sinon     = require('sinon');
 const assert    = require('assert');
+const EventEmitter = require('events');
+const proxyquire = require('proxyquire').noPreserveCache();
 const osFamily = require('os-family');
 const utilsProcess = require('../../lib/utils/process');
 const childProcess = require('child_process');
@@ -141,4 +143,48 @@ describe('PROCESS KILLER', () => {
             });
         });
     }
+
+    describe('Windows process killer without wmic.exe', () => {
+        const BROWSER_PROCESS_ID = 1234;
+
+        function fakeSpawn (command) {
+            const child = new EventEmitter();
+
+            child.stdout = new EventEmitter();
+
+            setImmediate(() => {
+                if (command === 'wmic.exe') {
+                    const error = new Error(`spawn ${command} ENOENT`);
+
+                    error.code = 'ENOENT';
+
+                    child.emit('error', error);
+                }
+                else {
+                    child.stdout.emit('data', `${BROWSER_PROCESS_ID}\r\n`);
+                    child.stdout.emit('end');
+                }
+            });
+
+            return child;
+        }
+
+        it('Should kill the browser process when wmic.exe is missing', async () => {
+            const winProcessUtils = proxyquire('../../lib/utils/process', {
+                'os-family':     { win: true },
+                'child_process': { spawn: fakeSpawn },
+            });
+
+            const stubKill = sinon.stub(process, 'kill');
+
+            try {
+                await winProcessUtils.killBrowserProcess(BROWSER_ID);
+
+                assert.deepStrictEqual(stubKill.args, [[BROWSER_PROCESS_ID]]);
+            }
+            finally {
+                stubKill.restore();
+            }
+        });
+    });
 });
