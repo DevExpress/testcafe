@@ -385,6 +385,19 @@ export default class NativeAutomationRequestPipeline extends NativeAutomationApi
             this._browserConnection?.visitedOrigins.track(url);
     }
 
+    // NOTE: Chrome partitions a cross-site iframe's storage by the top-level site, so clearing the iframe's origin does not reach it.
+    private async _trackIframeStorageKey (frameId: string): Promise<void> {
+        try {
+            // @ts-ignore
+            const { storageKey } = await this._client.Storage.getStorageKey({ frameId });
+
+            this._browserConnection?.visitedStorageKeys.track(storageKey);
+        }
+        catch (err) {
+            requestPipelineLogger(`Failed to get the storage key of the %s frame: %s`, frameId, err);
+        }
+    }
+
     private async _updateCurrentFrameTree (): Promise<void> {
         // NOTE: Due to CDP restrictions (it hangs), we can't get the frame tree
         // right before injecting service scripts.
@@ -425,6 +438,9 @@ export default class NativeAutomationRequestPipeline extends NativeAutomationApi
             if (!isIFrame && !isWorker && !isServiceWorker)
                 return;
 
+            if (isIFrame)
+                this._trackIframeStorageKey(event.targetInfo.targetId);
+
             await connectionResetGuard(async () => {
                 // @ts-ignore
                 await this._client.Runtime.runIfWaitingForDebugger(event.sessionId);
@@ -436,6 +452,11 @@ export default class NativeAutomationRequestPipeline extends NativeAutomationApi
             }, err => {
                 requestPipelineLogger(`Unhandled error %s during processing %s`, err, event);
             });
+        });
+
+        this._client.Target.on('targetInfoChanged', event => {
+            if (event.targetInfo.type === TARGET_INFO_TYPE.iframe)
+                this._trackIframeStorageKey(event.targetInfo.targetId);
         });
 
         // @ts-ignore

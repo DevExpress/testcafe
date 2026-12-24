@@ -12,10 +12,10 @@ export class CdpStoragesProvider extends StoragesProviderBase implements Storage
     }
 
     async clearStorages (): Promise<void> {
-        const { visitedOrigins } = this.testRun.browserConnection;
-        const client             = await this._getCdpClient();
-        const origins            = new Set(visitedOrigins.take());
-        const pageOrigin         = getStorageOrigin(this.testRun.test.pageUrl);
+        const { visitedOrigins, visitedStorageKeys } = this.testRun.browserConnection;
+        const client                                 = await this._getCdpClient();
+        const origins                                = new Set(visitedOrigins.take());
+        const pageOrigin                             = getStorageOrigin(this.testRun.test.pageUrl);
 
         if (pageOrigin)
             origins.add(pageOrigin);
@@ -28,6 +28,17 @@ export class CdpStoragesProvider extends StoragesProviderBase implements Storage
                 storagesProviderLogger('Failed to clear storages for origin %s: %s', origin, err);
 
                 visitedOrigins.track(origin);
+            }
+        }
+
+        for (const storageKey of visitedStorageKeys.take()) {
+            try {
+                await client.Storage.clearDataForStorageKey({ storageKey, storageTypes: 'all' });
+            }
+            catch (err) {
+                storagesProviderLogger('Failed to clear storages for storage key %s: %s', storageKey, err);
+
+                visitedStorageKeys.track(storageKey);
             }
         }
     }
