@@ -19,4 +19,3 @@ jobs:
       os: 'macos-13'
       timeout: 40
       matrix-jobs-count: 5
-      node-version: 20
