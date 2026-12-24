@@ -40,6 +40,8 @@ const Module = module.constructor;
 
 const errRequireEsmErrorCode = 'ERR_REQUIRE_ESM';
 
+let isEsmLoaderRegistered = false;
+
 export default class APIBasedTestFileCompilerBase extends TestFileCompilerBase {
     constructor ({ baseUrl, esm }) {
         super({ baseUrl });
@@ -70,8 +72,11 @@ export default class APIBasedTestFileCompilerBase extends TestFileCompilerBase {
 
     async _execAsModule (code, filename) {
         if (this.esm) {
-            if (semver.satisfies(process.version, '18.19.0 - 18.x || >=20.8.0'))
+            if (!isEsmLoaderRegistered && semver.satisfies(process.version, '18.19.0 - 18.x || >=20.8.0')) {
                 register('../esm-loader.js', pathToFileURL(__filename));
+
+                isEsmLoaderRegistered = true;
+            }
 
             process.setSourceMapsEnabled(true);
 
