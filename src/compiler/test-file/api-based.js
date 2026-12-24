@@ -78,6 +78,8 @@ export default class APIBasedTestFileCompilerBase extends TestFileCompilerBase {
                 isEsmLoaderRegistered = true;
             }
 
+            process.setSourceMapsEnabled(true);
+
             const fileUrl = url.pathToFileURL(filename);
 
             //NOTE: It is necessary to prevent module caching during live mode.
