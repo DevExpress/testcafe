@@ -73,6 +73,8 @@ export default class APIBasedTestFileCompilerBase extends TestFileCompilerBase {
             if (semver.satisfies(process.version, '18.19.0 - 18.x || >=20.8.0'))
                 register('../esm-loader.js', pathToFileURL(__filename));
 
+            process.setSourceMapsEnabled(true);
+
             const fileUrl = url.pathToFileURL(filename);
 
             //NOTE: It is necessary to prevent module caching during live mode.
