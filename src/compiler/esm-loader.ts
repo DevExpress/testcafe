@@ -2,6 +2,7 @@ import APIBasedTestFileCompilerBase from './test-file/api-based';
 import urlUtils from 'url';
 import path from 'path';
 import Compiler from './index';
+import PREVENT_MODULE_CACHING_SUFFIX from './prevent-module-caching-suffix';
 import { fileContentsCache } from '../utils/setup-sourcemap-support';
 
 interface Load {
@@ -36,15 +37,13 @@ export async function load (url: string, context: Context, defaultLoad: Function
     const testFilesInfo = await Compiler.createTestFileInfo(filename, true);
 
     if (testFilesInfo?.compiler) {
-        let format = context.format;
+        const isTestFile = url.includes(PREVENT_MODULE_CACHING_SUFFIX);
 
-        if (!format && path.extname(filename) === '.js') {
+        if (!context.format && !isTestFile && path.extname(filename) === '.js') {
             const defaultLoadResult = await defaultLoad(url, context, defaultLoad);
 
             if (defaultLoadResult.format !== 'module')
                 return defaultLoadResult;
-
-            format = defaultLoadResult.format;
         }
 
         const [compiledCode] = await testFilesInfo.compiler.precompile([testFilesInfo]);
@@ -52,7 +51,7 @@ export async function load (url: string, context: Context, defaultLoad: Function
         fileContentsCache[url] = compiledCode;
 
         return {
-            format:       format || 'module',
+            format:       context.format || 'module',
             source:       compiledCode,
             shortCircuit: true,
         };
