@@ -6,8 +6,8 @@ import DISABLE_V8_OPTIMIZATION_NOTE from '../../disable-v8-optimization-note';
 import Extensions from '../extensions';
 
 //NOTE: The semicolon ; prevents the declaration from being bound with eval
-const DISABLE_V8_OPTIMIZATION_CODE = `
-;/*${DISABLE_V8_OPTIMIZATION_NOTE}*/
+const DISABLE_V8_OPTIMIZATION_CODE =
+`;/*${DISABLE_V8_OPTIMIZATION_NOTE}*/
 eval("");
 `;
 

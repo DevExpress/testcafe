@@ -1,8 +1,8 @@
 import APIBasedTestFileCompilerBase from './test-file/api-based';
 import urlUtils from 'url';
 import path from 'path';
-import { compileFunction } from 'vm';
 import Compiler from './index';
+import PREVENT_MODULE_CACHING_SUFFIX from './prevent-module-caching-suffix';
 import { fileContentsCache } from '../utils/setup-sourcemap-support';
 
 interface Load {
@@ -26,17 +26,6 @@ function getFilenameFromURL (url: string): string | null {
     }
 }
 
-function isCommonJSCode (code: string): boolean {
-    try {
-        compileFunction(code, ['exports', 'require', 'module', '__filename', '__dirname']);
-
-        return true;
-    }
-    catch (_) {
-        return false;
-    }
-}
-
 export async function load (url: string, context: Context, defaultLoad: Function): Promise<Load> {
     const isNodeModulesDep = APIBasedTestFileCompilerBase._isNodeModulesDep(url);
     const isTestcafeLibDep = APIBasedTestFileCompilerBase._isTestCafeLibDep(url);
@@ -48,8 +37,14 @@ export async function load (url: string, context: Context, defaultLoad: Function
     const testFilesInfo = await Compiler.createTestFileInfo(filename, true);
 
     if (testFilesInfo?.compiler) {
-        if (!context.format && path.extname(filename) === '.js' && isCommonJSCode(testFilesInfo.code))
-            return defaultLoad(url, context, defaultLoad);
+        const isTestFile = url.includes(PREVENT_MODULE_CACHING_SUFFIX);
+
+        if (!context.format && !isTestFile && path.extname(filename) === '.js') {
+            const defaultLoadResult = await defaultLoad(url, context, defaultLoad);
+
+            if (defaultLoadResult.format !== 'module')
+                return defaultLoadResult;
+        }
 
         const [compiledCode] = await testFilesInfo.compiler.precompile([testFilesInfo]);
 

@@ -1,4 +1,3 @@
-import { existsSync } from 'fs';
 import { Dictionary } from 'lodash';
 import { findSourceMap } from 'module';
 import sourceMapSupport, { UrlAndMap } from 'source-map-support';
@@ -11,10 +10,9 @@ function retrieveFile (fileName: string): string {
 
 function retrieveSourceMap (source: string): UrlAndMap | null {
     try {
-        const sourceMap   = source.startsWith('file:') && findSourceMap(source);
-        const isMapUsable = sourceMap && sourceMap.payload.sources.every(item => existsSync(new URL(item)));
+        const sourceMap = source.startsWith('file:') && findSourceMap(source);
 
-        return isMapUsable ? { map: JSON.stringify(sourceMap.payload) } : null;
+        return sourceMap ? { map: JSON.stringify(sourceMap.payload) } : null;
     }
     catch (_) {
         return null;
