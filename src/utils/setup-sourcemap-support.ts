@@ -1,10 +1,22 @@
 import { Dictionary } from 'lodash';
-import sourceMapSupport from 'source-map-support';
+import { findSourceMap } from 'module';
+import sourceMapSupport, { UrlAndMap } from 'source-map-support';
 
 const fileContentsCache: Dictionary<string> = {};
 
 function retrieveFile (fileName: string): string {
     return fileContentsCache[fileName];
+}
+
+function retrieveSourceMap (source: string): UrlAndMap | null {
+    try {
+        const sourceMap = source.startsWith('file:') && findSourceMap(source);
+
+        return sourceMap ? { map: JSON.stringify(sourceMap.payload) } : null;
+    }
+    catch (_) {
+        return null;
+    }
 }
 
 function setupSourceMapSupport (): void {
@@ -13,6 +25,7 @@ function setupSourceMapSupport (): void {
         handleUncaughtExceptions: false,
         environment:              'node',
         retrieveFile,
+        retrieveSourceMap,
     });
 }
 
