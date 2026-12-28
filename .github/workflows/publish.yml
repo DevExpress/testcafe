@@ -22,6 +22,7 @@ jobs:
           pre-publish-script: npx --no-install gulp test-server
           audit-level: critical
           omit-dev-dependencies: true
+          publish-tag: rc
           version: ${{ github.event.release.tag_name }}
   docker-publish:
     needs: npm-publish
