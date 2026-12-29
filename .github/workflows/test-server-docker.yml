@@ -14,6 +14,10 @@ on:
 jobs:
   test:
     uses: ./.github/workflows/test-server.yml
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
     with:
       test-script: 'npx --no-install gulp docker-server-test-run --steps-as-tasks'
       is-docker: true

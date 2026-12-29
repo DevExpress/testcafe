@@ -9,5 +9,9 @@ on:
 jobs:
   reaction:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     steps:
       - uses: DevExpress/testcafe-build-system/actions/handle-labels@main
