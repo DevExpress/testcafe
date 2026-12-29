@@ -14,6 +14,10 @@ on:
 jobs:
   test:
     uses: ./.github/workflows/test-client.yml
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
     with:
       test-script: 'npx --no-install gulp test-client-travis-mobile-run --steps-as-tasks'
       browsers: '["chrome", "safari"]'

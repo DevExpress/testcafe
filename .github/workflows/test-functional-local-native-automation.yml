@@ -14,6 +14,10 @@ on:
 jobs:
   test:
     uses: ./.github/workflows/test-functional.yml
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
     with:
       test-script: 'npx --no-install gulp test-functional-local-native-automation-run --steps-as-tasks'
       display: ':99.0'

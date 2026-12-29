@@ -14,6 +14,10 @@ on:
 jobs:
   test:
     uses: ./.github/workflows/test-functional.yml
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
     with:
       test-script: 'npx --no-install gulp prepare-functional-tests --steps-as-tasks && npm run test-functional-local-headless-chrome-run-esm'
       node_version: 24

@@ -8,6 +8,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: write
 
     steps:
       - uses: apexskier/github-release-commenter@v1
