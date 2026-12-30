@@ -80,6 +80,7 @@ class TestRunTracker extends EventEmitter {
             };
         `;
 
+        // eslint-disable-next-line no-new-func -- the function body is the template above, it contains no user code
         return new Function('fn', 'context', markerFactoryBody)(fn, context);
     }
 

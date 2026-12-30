@@ -47,6 +47,7 @@ function createSkipJsErrorsObjectFunction (deps: SkipJsErrorsOptionsObject): Exe
     deps.stack   = deps.stack || new RegExp('');
     deps.pageUrl = deps.pageUrl || new RegExp('');
 
+    // eslint-disable-next-line no-new-func -- the function body is a constant defined in this file
     const func = new Function('err', SKIP_JS_ERRORS_OBJECT_FUNCTION) as SkipJsErrorsCallback;
 
     const callbackWrapper = wrapSkipJsErrorsCallback(func, { deps });

@@ -54,6 +54,7 @@ export function delegateAPI (dest, apiList, opts) {
         };
 
         // NOTE: need to create named function to process possible err.stack correctly
+        // eslint-disable-next-line no-new-func -- the function body is the code of the function above with a new name
         const createNamedFunction = new Function('srcProp', 'apiProp', 'accessor', 'opts', `
             return ${fn.toString().replace('function', 'function ' + apiProp)}
         `);
