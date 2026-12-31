@@ -29,7 +29,7 @@ If you want to test the development version of TestCafe, or contribute code to t
 
 #### Prerequisites
 
-TestCafe is a [Node.js](https://nodejs.org/en/) application. It supports [all actively maintained](https://github.com/nodejs/Release#release-schedule) versions of the Node.js framework. The installation process requires the [node package manager](https://www.npmjs.com/) (npm) software utility.
+TestCafe is a [Node.js](https://nodejs.org/en/) application. We recommend Node.js 24, the version that CI uses by default. The supported Node.js range in `package.json` is `^20.19.0 || >=22.12.0`. The installation process requires the [node package manager](https://www.npmjs.com/) (npm) software utility.
 
 Run the following shell command to check if your operating system contains `node` and `npm`:
 
@@ -48,7 +48,7 @@ You also need [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Gi
 2. Navigate to the root directory of the repository. To install dependencies, run the following shell command:
 
     ```sh
-    npm install
+    npm ci
     ```
 
 3. Run the following shell command to build the project:
@@ -96,7 +96,7 @@ You now have two options to install TestCafe:
 > The `/lib` directory stores build artifacts. Build tasks remove this folder before they run. To remove this directory manually, run the following command:
 >
 > ```sh
-> gulp clean
+> npx gulp clean
 > ```
 
 ## Test New Versions of Testcafe
@@ -138,27 +138,51 @@ TestCafe expects contributor pull requests to meet certain standards. Complete t
     -   If your code contains a bug fix, include regression tests.
     -   If your code introduces new capabilities, include unit tests and/or functional tests.
 
--   Run the following shell commands to fetch upstream changes and rebase your branch onto `master`:
+-   Run the following shell commands to add the upstream repository, fetch upstream changes, and rebase your branch onto `master`:
 
     ```sh
-    git checkout master
+    git remote add upstream https://github.com/DevExpress/testcafe.git
     git fetch upstream
+    git checkout master
     git merge upstream/master
+    git checkout your-branch-name
+    git rebase master
     ```
+
+    Skip the first command if the `upstream` remote already exists.
 
 -   Run the following shell commands to test the changes:
 
     ```sh
-    gulp test-server
-    gulp test-functional-local
-    gulp test-client-local
+    npx gulp test-server
+    npx gulp test-functional-local
+    npx gulp test-client-local
     ```
+
+-   Run the following shell command to test one functional suite:
+
+    ```sh
+    npx gulp test-functional-local-headless-firefox
+    ```
+
+-   The test suites require these browsers:
+
+    -   `test-functional-local-headless-chrome` — Google Chrome
+    -   `test-functional-local-headless-firefox` — Firefox
+    -   `test-functional-local-headless-edge` — Microsoft Edge
+    -   `test-functional-local-safari` — Safari
+    -   `test-functional-local` and `test-functional-local-chrome-firefox` — Google Chrome and Firefox
+    -   `test-client-local` — every installed browser from Microsoft Edge, Google Chrome, Firefox, and Safari
+
+-   In CI, headless suites run on Ubuntu without a display. Headed suites also require a display. CI uses Xvfb and fluxbox for headed suites.
+
+-   On macOS, TestCafe Browser Tools requires the Screen Recording and Automation permissions. You can manage these permissions in System Settings → Privacy & Security.
 
 -   Give the pull request a name that describes the changes you made.
 
 -   If the pull request contains a bug fix, reference the issue that it [closes](https://github.blog/2013-05-14-closing-issues-via-pull-requests/) in the description.
 
--   The TestCafe package includes a linter and rules for that linter. Lint your code before you submit it.
+-   The TestCafe package includes a linter and rules for that linter. Run `npx gulp lint` before you submit a pull request.
 
 Please keep in mind that the team may **suspend or reject** pull requests. There are multiple reasons why this can happen:
 
