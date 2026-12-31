@@ -2,24 +2,26 @@ const proxyquire = require('proxyquire');
 const { expect } = require('chai');
 const sinon      = require('sinon');
 
-const { VisitedOrigins } = require('../../lib/native-automation/visited-origins');
+const { VisitedOrigins, VisitedStorageKeys } = require('../../lib/native-automation/visited-origins');
 
 describe('Native automation storages provider', () => {
-    function createProvider ({ pageUrl, clearDataForOrigin = sinon.stub().resolves() }) {
-        const visitedOrigins  = new VisitedOrigins();
-        const getActiveClient = sinon.stub().resolves({ Storage: { clearDataForOrigin } });
+    function createProvider ({ pageUrl, clearDataForOrigin = sinon.stub().resolves(), clearDataForStorageKey = sinon.stub().resolves() }) {
+        const visitedOrigins     = new VisitedOrigins();
+        const visitedStorageKeys = new VisitedStorageKeys();
+        const getActiveClient    = sinon.stub().resolves({ Storage: { clearDataForOrigin, clearDataForStorageKey } });
 
         const { CdpStoragesProvider } = proxyquire('../../lib/native-automation/storages-provider', {
             './utils/get-active-client': { getActiveClient },
         });
 
         const testRun = {
-            browserConnection: { visitedOrigins },
+            browserConnection: { visitedOrigins, visitedStorageKeys },
             test:              { pageUrl },
         };
 
         return {
             visitedOrigins,
+            visitedStorageKeys,
             clearDataForOrigin,
             provider: new CdpStoragesProvider(testRun),
         };
@@ -88,5 +90,29 @@ describe('Native automation storages provider', () => {
         await provider.clearStorages();
 
         expect(getClearedOrigins(clearDataForOrigin)).deep.equal(['https://broken.com']);
+    });
+
+    it('Should clear storages for storage keys of cross-site iframes and retry only the failed ones next time', async () => {
+        const clearDataForStorageKey = sinon.stub().resolves();
+        const brokenKey              = 'https://broken.com/^0https://example.com';
+        const widgetKey              = 'https://widget.com/^0https://example.com';
+
+        clearDataForStorageKey.withArgs(sinon.match({ storageKey: brokenKey })).onFirstCall().rejects(new Error('Invalid storage key'));
+
+        const { provider, visitedStorageKeys } = createProvider({ pageUrl: 'about:blank', clearDataForStorageKey });
+
+        visitedStorageKeys.track(brokenKey);
+        visitedStorageKeys.track(widgetKey);
+
+        await provider.clearStorages();
+
+        expect(clearDataForStorageKey.getCalls().map(call => call.args[0].storageKey)).deep.equal([brokenKey, widgetKey]);
+        sinon.assert.alwaysCalledWithMatch(clearDataForStorageKey, { storageTypes: 'all' });
+
+        clearDataForStorageKey.resetHistory();
+
+        await provider.clearStorages();
+
+        expect(clearDataForStorageKey.getCalls().map(call => call.args[0].storageKey)).deep.equal([brokenKey]);
     });
 });
