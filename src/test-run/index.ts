@@ -685,6 +685,11 @@ export default class TestRun extends AsyncEventEmitter {
 
     private async _finalizeTestRun (id: string): Promise<void> {
         testRunTracker.removeActiveTestRun(id);
+
+        // NOTE: Finished test runs stay in memory until the end of the task,
+        // so we should release the callsite records and the test controller.
+        this.observedCallsites.clear();
+        this.controller = null;
     }
 
     public async start (): Promise<void> {
